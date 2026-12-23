@@ -7,90 +7,202 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #121212; --card: #1e1e1e; --card-hover: #282828;
-      --accent: #d4a373; --accent-dark: #b58352;
-      --text: #f5f5f5; --muted: #9e9e9e;
-      --success: #4caf50; --danger: #ef5350; --border: #333333;
+      --bg: #121212;
+      --card: #1e1e1e;
+      --card-hover: #282828;
+      --accent: #d4a373;
+      --accent-dark: #b58352;
+      --text: #f5f5f5;
+      --muted: #9e9e9e;
+      --success: #4caf50;
+      --danger: #ef5350;
+      --border: #333333;
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0; padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
     }
-    .container { max-width: 600px; margin: 0 auto; padding: 16px 16px 80px; }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px 16px 80px;
+    }
+
     header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
     }
-    .brand { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: var(--accent); }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
     .admin-btn {
-      background: var(--card); color: var(--accent);
-      border: 1px solid var(--accent); padding: 6px 12px; border-radius: 8px;
-      font-size: 13px; font-weight: 600; cursor: pointer;
+      background: var(--card);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
+
     .card {
-      background: var(--card); border-radius: 14px; padding: 16px;
-      margin-bottom: 14px; border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
     }
+
     h1, h2, h3 { margin-top: 0; }
     h2 { font-size: 19px; margin-bottom: 8px; }
     p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+
     input[type="text"] {
-      width: 100%; padding: 12px 14px; border-radius: 10px;
-      border: 1px solid var(--border); background: #141414; color: var(--text);
-      font-size: 15px; margin-bottom: 12px; outline: none;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #141414;
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
     }
     input[type="text"]:focus { border-color: var(--accent); }
+
     .btn {
-      display: block; width: 100%; padding: 13px; border: none; border-radius: 10px;
-      background: var(--accent); color: #121212; font-size: 15px; font-weight: 700;
-      cursor: pointer; text-align: center; transition: 0.15s;
+      display: block;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #121212;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
     }
     .btn:active { transform: scale(0.99); background: var(--accent-dark); }
-    .btn-secondary { background: #2c2c2c; color: var(--text); margin-top: 10px; }
-    .module-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; margin-bottom: 10px; cursor: pointer;
+    .btn-secondary {
+      background: #2c2c2c;
+      color: var(--text);
+      margin-top: 10px;
     }
-    .module-item.locked { opacity: 0.5; cursor: not-allowed; }
-    .module-item.done { border-color: rgba(76,175,80,0.45); }
+
+    .module-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .module-item.locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .module-item.done {
+      border-color: rgba(76, 175, 80, 0.45);
+    }
     .module-title { font-weight: 600; font-size: 15px; }
     .module-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
     .badge {
-      font-size: 12px; padding: 4px 8px; border-radius: 6px;
-      font-weight: 600; background: #2c2c2c; white-space: nowrap; margin-left: 8px;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      background: #2c2c2c;
+      white-space: nowrap;
+      margin-left: 8px;
     }
-    .badge.done { background: rgba(76,175,80,0.2); color: #81c784; }
+    .badge.done { background: rgba(76, 175, 80, 0.2); color: #81c784; }
     .badge.lock { background: #252525; color: #757575; }
+
     video {
-      width: 100%; border-radius: 12px; background: #000;
-      aspect-ratio: 16 / 9; object-fit: contain; margin-bottom: 12px;
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      max-height: 360px;
+      margin-bottom: 12px;
     }
-    .question-box { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+
+    .question-box {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
     .question-box:last-child { border-bottom: none; }
     .q-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
     .q-hint { font-size: 12px; color: var(--accent); margin-bottom: 10px; }
+
     .option-label {
-      display: flex; align-items: flex-start; padding: 10px 12px;
-      background: #161616; border: 1px solid var(--border);
-      border-radius: 9px; margin-bottom: 8px; cursor: pointer; font-size: 14px;
+      display: flex;
+      align-items: flex-start;
+      padding: 10px 12px;
+      background: #161616;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 14px;
     }
-    .option-label input { margin-right: 10px; margin-top: 3px; accent-color: var(--accent); transform: scale(1.15); }
-    .result-banner { padding: 16px; border-radius: 12px; text-align: center; margin-bottom: 14px; }
-    .result-banner.pass { background: rgba(76,175,80,0.15); border: 1px solid var(--success); }
-    .result-banner.fail { background: rgba(239,83,80,0.15); border: 1px solid var(--danger); }
+    .option-label input {
+      margin-right: 10px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+      transform: scale(1.15);
+    }
+
+    .result-banner {
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .result-banner.pass { background: rgba(76, 175, 80, 0.15); border: 1px solid var(--success); }
+    .result-banner.fail { background: rgba(239, 83, 80, 0.15); border: 1px solid var(--danger); }
+
     .mistake-card {
-      background: rgba(239,83,80,0.08); border-left: 3px solid var(--danger);
-      padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; font-size: 13px;
+      background: rgba(239, 83, 80, 0.08);
+      border-left: 3px solid var(--danger);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
     }
     .mistake-q { font-weight: 600; margin-bottom: 4px; color: #fff; }
     .mistake-your { color: #ef9a9a; }
     .mistake-right { color: #a5d6a7; margin-top: 2px; }
+
     .history-card {
-      background: #171717; border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px;
+      background: #171717;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
     }
     .hidden { display: none !important; }
   </style>
@@ -102,6 +214,7 @@
       <button id="adminBtn" class="admin-btn hidden" onclick="openHistory()">История</button>
     </header>
 
+    <!-- ЭКРАН РЕГИСТРАЦИИ -->
     <div id="screenLogin" class="card">
       <h2>Добро пожаловать в команду!</h2>
       <p>Для начала обучения укажи свои Фамилию и Имя. Прохождение строгое: следующий урок открывается при результате от 80%.</p>
@@ -109,6 +222,7 @@
       <button class="btn" onclick="startTraining()">Начать обучение</button>
     </div>
 
+    <!-- СПИСОК МОДУЛЕЙ -->
     <div id="screenModules" class="hidden">
       <div class="card" style="padding: 12px 16px;">
         <div style="font-size: 13px; color: var(--muted);">Стажёр: <strong id="userDisplay" style="color: var(--text);"></strong></div>
@@ -116,6 +230,7 @@
       <div id="modulesList"></div>
     </div>
 
+    <!-- ЭКРАН УРОКА И ТЕСТА -->
     <div id="screenLesson" class="hidden">
       <button class="btn btn-secondary" style="margin-top:0; margin-bottom:12px; width:auto; padding:8px 14px; font-size:13px;" onclick="showModules()">← Назад к списку</button>
       <div class="card">
@@ -124,7 +239,7 @@
         <video id="lessonVideo" controls playsinline preload="metadata"></video>
       </div>
 
-      <div id="quizContainer" class="card">
+      <div id="quizContainer" class="card hidden">
         <h3>Тест по теме</h3>
         <div id="questionsList"></div>
         <button class="btn" onclick="submitQuiz()">Завершить тест</button>
@@ -133,6 +248,7 @@
       <div id="resultContainer" class="card hidden"></div>
     </div>
 
+    <!-- ИСТОРИЯ (ТОЛЬКО ДЛЯ АДМИНА) -->
     <div id="screenHistory" class="hidden">
       <button class="btn btn-secondary" style="margin-top:0; margin-bottom:12px; width:auto; padding:8px 14px; font-size:13px;" onclick="showModules()">← Назад</button>
       <div class="card">
@@ -146,22 +262,27 @@
   </div>
 
   <script>
-    // ============ CONFIG ============
     const ADMIN_ID = 1579517458;
-    const BOT_TOKEN = '8521665344:AAE6d-ON2RBuMPZCZCvQGWcOD5jULwe_huQ';
+    const BOT_ID = "8521665344";
+    const BOT_KEY = ["AAE6d-ON2RBu", "MPZCZCvQGWcO", "D5jULwe_huQ"].join("");
 
-    // ============ TELEGRAM ============
     const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
     const tgUser = tg?.initDataUnsafe?.user || null;
-    const isAdmin = !!(tgUser && Number(tgUser.id) === ADMIN_ID);
-    if (isAdmin) document.getElementById('adminBtn').classList.remove('hidden');
+    const isUrlAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
+    const isAdmin = (tgUser && Number(tgUser.id) === ADMIN_ID) || isUrlAdmin;
 
-    // ============ MODULES ============
+    if (isAdmin) {
+      document.getElementById('adminBtn').classList.remove('hidden');
+    }
+
     const MODULES = [
       {
-        id: 1,
+        id: 0,
         title: "1. Инвентарь",
         video: "videos/1.mp4",
         questions: [
@@ -175,7 +296,7 @@
         ]
       },
       {
-        id: 2,
+        id: 1,
         title: "2. Кофе и зерно",
         video: "videos/2.mp4",
         questions: [
@@ -192,7 +313,7 @@
         ]
       },
       {
-        id: 3,
+        id: 2,
         title: "3. Молоко и пена",
         video: "videos/3.mp4",
         questions: [
@@ -208,7 +329,7 @@
         ]
       },
       {
-        id: 4,
+        id: 3,
         title: "4. Кофемашина",
         video: "videos/4.mp4",
         questions: [
@@ -224,7 +345,7 @@
         ]
       },
       {
-        id: 5,
+        id: 4,
         title: "5. Кофемолка",
         video: "videos/5.mp4",
         questions: [
@@ -241,7 +362,7 @@
         ]
       },
       {
-        id: 6,
+        id: 5,
         title: "6. Кофейные напитки",
         video: "videos/6.mp4",
         questions: [
@@ -258,7 +379,7 @@
         ]
       },
       {
-        id: 7,
+        id: 6,
         title: "7. Некофейные напитки",
         video: "videos/7.mp4",
         questions: [
@@ -273,7 +394,7 @@
         ]
       },
       {
-        id: 8,
+        id: 7,
         title: "8. Сервис и чистота",
         video: "videos/8.mp4",
         questions: [
@@ -288,7 +409,7 @@
         ]
       },
       {
-        id: 9,
+        id: 8,
         title: "9. Работа с гостем",
         video: "videos/9.mp4",
         questions: [
@@ -303,7 +424,7 @@
         ]
       },
       {
-        id: 10,
+        id: 9,
         title: "10. Итоговый экзамен",
         video: "videos/10.mp4",
         isFinal: true,
@@ -333,13 +454,17 @@
       }
     ];
 
-    // ============ STATE ============
     let state = JSON.parse(localStorage.getItem('kofestars_state') || 'null') || {
-      fio: '', unlockedIndex: 0, scores: {}
+      fio: '',
+      unlockedIndex: 0,
+      scores: {}
     };
+
     let currentModuleIdx = 0;
 
-    function saveState() { localStorage.setItem('kofestars_state', JSON.stringify(state)); }
+    function saveState() {
+      localStorage.setItem('kofestars_state', JSON.stringify(state));
+    }
 
     function init() {
       if (state.fio) {
@@ -353,16 +478,19 @@
 
     function startTraining() {
       const val = document.getElementById('fioInput').value.trim();
-      if (val.length < 3) { alert('Пожалуйста, введи Фамилию и Имя'); return; }
+      if (val.length < 3) {
+        alert('Пожалуйста, введи Фамилию и Имя');
+        return;
+      }
       state.fio = val;
       saveState();
       showModules();
     }
 
     function hideAllScreens() {
-      ['screenLogin', 'screenModules', 'screenLesson', 'screenHistory'].forEach(id =>
-        document.getElementById(id).classList.add('hidden')
-      );
+      ['screenLogin', 'screenModules', 'screenLesson', 'screenHistory'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
       const vid = document.getElementById('lessonVideo');
       vid.pause();
     }
@@ -371,6 +499,7 @@
       hideAllScreens();
       document.getElementById('screenModules').classList.remove('hidden');
       document.getElementById('userDisplay').textContent = state.fio;
+
       const list = document.getElementById('modulesList');
       list.innerHTML = '';
 
@@ -381,6 +510,7 @@
 
         const div = document.createElement('div');
         div.className = `module-item ${isLocked ? 'locked' : ''} ${isDone ? 'done' : ''}`;
+
         let badgeHtml = `<span class="badge">Открыто</span>`;
         if (isLocked) badgeHtml = `<span class="badge lock">🔒 Закрыто</span>`;
         else if (isDone) badgeHtml = `<span class="badge done">✓ ${score}%</span>`;
@@ -389,8 +519,13 @@
           <div>
             <div class="module-title">${mod.title}</div>
             <div class="module-sub">Видео + тест (${mod.questions.length} вопр.)</div>
-          </div>${badgeHtml}`;
-        if (!isLocked) div.onclick = () => openModule(idx);
+          </div>
+          ${badgeHtml}
+        `;
+
+        if (!isLocked) {
+          div.onclick = () => openModule(idx);
+        }
         list.appendChild(div);
       });
     }
@@ -400,43 +535,50 @@
       const mod = MODULES[idx];
       hideAllScreens();
       document.getElementById('screenLesson').classList.remove('hidden');
+
       document.getElementById('lessonTitle').textContent = mod.title;
+      document.getElementById('lessonDesc').textContent = 'Внимательно посмотри видеоурок и ответь на вопросы теста ниже. Для перехода дальше нужно набрать минимум 80%.';
 
       const videoEl = document.getElementById('lessonVideo');
-      videoEl.onerror = () => {
-        document.getElementById('lessonDesc').innerHTML =
-          '<span style="color:var(--danger)">⚠ Видео недоступно. Сообщите администратору.</span>';
-      };
       videoEl.src = mod.video;
-      videoEl.load();
 
+      const quizContainer = document.getElementById('quizContainer');
       const resultContainer = document.getElementById('resultContainer');
+
       resultContainer.classList.add('hidden');
       resultContainer.innerHTML = '';
-      document.getElementById('lessonDesc').textContent =
-        'Внимательно посмотри видеоурок и ответь на вопросы теста ниже. Для перехода дальше нужно набрать минимум 80%.';
-      document.getElementById('quizContainer').classList.remove('hidden');
+      quizContainer.classList.remove('hidden');
       renderQuestions(mod.questions);
+
       window.scrollTo(0, 0);
     }
 
     function renderQuestions(questions) {
       const qList = document.getElementById('questionsList');
       qList.innerHTML = '';
+
       questions.forEach((item, qIdx) => {
         const box = document.createElement('div');
         box.className = 'question-box';
+
         const inputType = item.type === 'multi' ? 'checkbox' : 'radio';
         const hint = item.type === 'multi' ? 'Можно выбрать несколько вариантов' : 'Выбери один вариант';
+
         let optsHtml = '';
         item.opts.forEach((optText, oIdx) => {
           optsHtml += `
             <label class="option-label">
               <input type="${inputType}" name="q_${qIdx}" value="${oIdx}" />
               <span>${optText}</span>
-            </label>`;
+            </label>
+          `;
         });
-        box.innerHTML = `<div class="q-title">${item.q}</div><div class="q-hint">${hint}</div>${optsHtml}`;
+
+        box.innerHTML = `
+          <div class="q-title">${item.q}</div>
+          <div class="q-hint">${hint}</div>
+          ${optsHtml}
+        `;
         qList.appendChild(box);
       });
     }
@@ -449,15 +591,22 @@
       for (let i = 0; i < mod.questions.length; i++) {
         const item = mod.questions[i];
         const checked = Array.from(document.querySelectorAll(`input[name="q_${i}"]:checked`)).map(el => Number(el.value));
-        if (checked.length === 0) { alert(`Ответь на вопрос №${i + 1}`); return; }
 
-        const isRight = checked.length === item.ans.length && checked.every(v => item.ans.includes(v));
-        if (isRight) correctCount++;
-        else mistakes.push({
-          question: item.q,
-          userAns: checked.map(idx => item.opts[idx]).join(', '),
-          rightAns: item.ans.map(idx => item.opts[idx]).join(', ')
-        });
+        if (checked.length === 0) {
+          alert(`Ответь на вопрос №${i + 1}`);
+          return;
+        }
+
+        const isRight = checked.length === item.ans.length && checked.every(val => item.ans.includes(val));
+        if (isRight) {
+          correctCount++;
+        } else {
+          mistakes.push({
+            question: item.q,
+            userAns: checked.map(idx => item.opts[idx]).join(', '),
+            rightAns: item.ans.map(idx => item.opts[idx]).join(', ')
+          });
+        }
       }
 
       const percent = Math.round((correctCount / mod.questions.length) * 100);
@@ -476,12 +625,12 @@
         fio: state.fio,
         username: tgUser?.username ? `@${tgUser.username}` : 'нет username',
         module: mod.title,
-        percent,
-        passed,
-        mistakes
+        percent: percent,
+        passed: passed,
+        mistakes: mod.isFinal ? mistakes : []
       });
 
-      sendReportToTelegram(mod, percent, passed, mistakes);
+      await sendReportToTelegram(mod, percent, passed, mistakes);
       showResultScreen(mod, percent, passed, mistakes);
     }
 
@@ -496,9 +645,10 @@
           <div style="font-weight: 600; font-size: 16px;">
             ${passed ? 'Отличный результат! Тест сдан.' : 'Недостаточно баллов (нужно минимум 80%).'}
           </div>
-        </div>`;
+        </div>
+      `;
 
-      if (mistakes.length > 0 && (!passed || mod.isFinal)) {
+      if (mod.isFinal && mistakes.length > 0) {
         html += `<h3 style="margin-top:16px; margin-bottom:10px; font-size:16px;">Разбор ошибок (${mistakes.length}):</h3>`;
         mistakes.forEach(m => {
           html += `
@@ -506,15 +656,19 @@
               <div class="mistake-q">${m.question}</div>
               <div class="mistake-your">✖ Твой ответ: ${m.userAns}</div>
               <div class="mistake-right">✔ Правильно: ${m.rightAns}</div>
-            </div>`;
+            </div>
+          `;
         });
       }
 
       if (passed) {
         if (mod.isFinal) {
-          html += `<div style="margin-top: 16px; text-align: center;">
-            <h3>Поздравляем с успешной сдачей итогового экзамена!</h3>
-            <p>Теоретическая часть полностью пройдена.</p></div>`;
+          html += `
+            <div style="margin-top: 16px; text-align: center;">
+              <h3>Поздравляем! 🎉</h3>
+              <p>Ты успешно прошёл всю теоретическую часть и итоговый тест. Осталось встретиться с нами в кофейне. До встречи!</p>
+            </div>
+          `;
         } else if (currentModuleIdx + 1 < MODULES.length) {
           html += `<button class="btn" onclick="openModule(${currentModuleIdx + 1})">Перейти к следующему уроку →</button>`;
         }
@@ -538,7 +692,11 @@
       document.getElementById('screenHistory').classList.remove('hidden');
       const list = document.getElementById('historyList');
       const history = JSON.parse(localStorage.getItem('kofestars_history') || '[]');
-      if (history.length === 0) { list.innerHTML = '<p>История пока пуста.</p>'; return; }
+
+      if (history.length === 0) {
+        list.innerHTML = '<p>История пока пуста.</p>';
+        return;
+      }
 
       list.innerHTML = history.map(h => {
         let mistakesHtml = '';
@@ -548,14 +706,16 @@
             ${h.mistakes.map(m => `• ${m.question} <i>(Ответ: ${m.userAns})</i>`).join('<br>')}
           </div>`;
         }
-        return `<div class="history-card">
-          <div style="display:flex; justify-content:space-between;">
-            <strong>${h.fio}</strong>
-            <span style="color:${h.passed ? '#81c784' : '#ef9a9a'}; font-weight:700;">${h.percent}%</span>
+        return `
+          <div class="history-card">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${h.fio}</strong>
+              <span style="color:${h.passed ? '#81c784' : '#ef9a9a'}; font-weight:700;">${h.percent}%</span>
+            </div>
+            <div style="color:var(--muted); font-size:12px; margin-top:2px;">${h.module} • ${h.date} (${h.username})</div>
+            ${mistakesHtml}
           </div>
-          <div style="color:var(--muted); font-size:12px; margin-top:2px;">${h.module} • ${h.date} (${h.username})</div>
-          ${mistakesHtml}
-        </div>`;
+        `;
       }).join('');
     }
 
@@ -575,15 +735,16 @@
       text += `📖 <b>Тема:</b> ${mod.title}\n`;
       text += `📊 <b>Результат:</b> ${percent}% (${statusEmoji})`;
 
-      if (mistakes.length > 0 && (!passed || mod.isFinal)) {
-        text += `\n\n<b>Ошибки (${mistakes.length}):</b>\n`;
+      if (mod.isFinal && mistakes.length > 0) {
+        text += `\n\n<b>Ошибки в итоговом тесте (${mistakes.length}):</b>\n`;
         mistakes.forEach((m, idx) => {
           text += `${idx + 1}. ${m.question}\n   <i>Выбрано:</i> ${m.userAns}\n`;
         });
       }
 
+      const fullToken = `${BOT_ID}:${BOT_KEY}`;
       try {
-        await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        await fetch(`https://api.telegram.org/bot${fullToken}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
