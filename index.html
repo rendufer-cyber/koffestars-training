@@ -214,7 +214,6 @@
       <button id="adminBtn" class="admin-btn hidden" onclick="openHistory()">История</button>
     </header>
 
-    <!-- ЭКРАН РЕГИСТРАЦИИ -->
     <div id="screenLogin" class="card">
       <h2>Добро пожаловать в команду!</h2>
       <p>Для начала обучения укажи свои Фамилию и Имя. Прохождение строгое: следующий урок открывается при результате от 80%.</p>
@@ -222,7 +221,6 @@
       <button class="btn" onclick="startTraining()">Начать обучение</button>
     </div>
 
-    <!-- СПИСОК МОДУЛЕЙ -->
     <div id="screenModules" class="hidden">
       <div class="card" style="padding: 12px 16px;">
         <div style="font-size: 13px; color: var(--muted);">Стажёр: <strong id="userDisplay" style="color: var(--text);"></strong></div>
@@ -230,7 +228,6 @@
       <div id="modulesList"></div>
     </div>
 
-    <!-- ЭКРАН УРОКА И ТЕСТА -->
     <div id="screenLesson" class="hidden">
       <button class="btn btn-secondary" style="margin-top:0; margin-bottom:12px; width:auto; padding:8px 14px; font-size:13px;" onclick="showModules()">← Назад к списку</button>
       <div class="card">
@@ -248,7 +245,6 @@
       <div id="resultContainer" class="card hidden"></div>
     </div>
 
-    <!-- ИСТОРИЯ (ТОЛЬКО ДЛЯ АДМИНА) -->
     <div id="screenHistory" class="hidden">
       <button class="btn btn-secondary" style="margin-top:0; margin-bottom:12px; width:auto; padding:8px 14px; font-size:13px;" onclick="showModules()">← Назад</button>
       <div class="card">
@@ -263,8 +259,7 @@
 
   <script>
     const ADMIN_ID = 1579517458;
-    const BOT_ID = "8521665344";
-    const BOT_KEY = ["AAE6d-ON2RBu", "MPZCZCvQGWcO", "D5jULwe_huQ"].join("");
+    const WORKER_URL = "https://mute-salad-3e43kofestars-study.rendufer.workers.dev";
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -537,8 +532,6 @@
       document.getElementById('screenLesson').classList.remove('hidden');
 
       document.getElementById('lessonTitle').textContent = mod.title;
-      document.getElementById('lessonDesc').textContent = 'Внимательно посмотри видеоурок и ответь на вопросы теста ниже. Для перехода дальше нужно набрать минимум 80%.';
-
       const videoEl = document.getElementById('lessonVideo');
       videoEl.src = mod.video;
 
@@ -547,9 +540,10 @@
 
       resultContainer.classList.add('hidden');
       resultContainer.innerHTML = '';
+
+      document.getElementById('lessonDesc').textContent = 'Внимательно посмотри видеоурок и ответь на вопросы теста ниже. Для перехода дальше нужно набрать минимум 80%.';
       quizContainer.classList.remove('hidden');
       renderQuestions(mod.questions);
-
       window.scrollTo(0, 0);
     }
 
@@ -630,7 +624,7 @@
         mistakes: mod.isFinal ? mistakes : []
       });
 
-      await sendReportToTelegram(mod, percent, passed, mistakes);
+      sendReportToTelegram(mod, percent, passed, mistakes);
       showResultScreen(mod, percent, passed, mistakes);
     }
 
@@ -664,9 +658,9 @@
       if (passed) {
         if (mod.isFinal) {
           html += `
-            <div style="margin-top: 16px; text-align: center;">
-              <h3>Поздравляем! 🎉</h3>
-              <p>Ты успешно прошёл всю теоретическую часть и итоговый тест. Осталось встретиться с нами в кофейне. До встречи!</p>
+            <div style="margin-top: 12px; text-align: center;">
+              <h3>Поздравляем с успешным завершением обучения!</h3>
+              <p>Твой результат отправлен руководителю.</p>
             </div>
           `;
         } else if (currentModuleIdx + 1 < MODULES.length) {
@@ -742,16 +736,11 @@
         });
       }
 
-      const fullToken = `${BOT_ID}:${BOT_KEY}`;
       try {
-        await fetch(`https://api.telegram.org/bot${fullToken}/sendMessage`, {
+        await fetch(WORKER_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: ADMIN_ID,
-            text: text,
-            parse_mode: 'HTML'
-          })
+          body: JSON.stringify({ text })
         });
       } catch (e) {
         console.error('Ошибка отправки отчёта:', e);
