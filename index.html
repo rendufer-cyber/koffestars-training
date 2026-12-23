@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Кофестарс — Обучение бариста</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #121212; --card: #1e1e1e; --card-hover: #282828;
+      --accent: #d4a373; --accent-dark: #b58352;
+      --text: #f5f5f5; --muted: #9e9e9e;
+      --success: #4caf50; --danger: #ef5350; --border: #333333;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    .container { max-width: 600px; margin: 0 auto; padding: 16px 16px 80px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .brand { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: var(--accent); }
+    .admin-btn {
+      background: var(--card); color: var(--accent);
+      border: 1px solid var(--accent); padding: 6px 12px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 16px;
+      margin-bottom: 14px; border: 1px solid var(--border);
+    }
+    h1, h2, h3 { margin-top: 0; }
+    h2 { font-size: 19px; margin-bottom: 8px; }
+    p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    input[type="text"] {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: #141414; color: var(--text);
+      font-size: 15px; margin-bottom: 12px; outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    .btn {
+      display: block; width: 100%; padding: 13px; border: none; border-radius: 10px;
+      background: var(--accent); color: #121212; font-size: 15px; font-weight: 700;
+      cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.99); background: var(--accent-dark); }
+    .btn-secondary { background: #2c2c2c; color: var(--text); margin-top: 10px; }
+    .module-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 10px; cursor: pointer;
+    }
+    .module-item.locked { opacity: 0.5; cursor: not-allowed; }
+    .module-item.done { border-color: rgba(76,175,80,0.45); }
+    .module-title { font-weight: 600; font-size: 15px; }
+    .module-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .badge {
+      font-size: 12px; padding: 4px 8px; border-radius: 6px;
+      font-weight: 600; background: #2c2c2c; white-space: nowrap; margin-left: 8px;
+    }
+    .badge.done { background: rgba(76,175,80,0.2); color: #81c784; }
+    .badge.lock { background: #252525; color: #757575; }
+    video {
+      width: 100%; border-radius: 12px; background: #000;
+      aspect-ratio: 16 / 9; object-fit: contain; margin-bottom: 12px;
+    }
+    .question-box { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .question-box:last-child { border-bottom: none; }
+    .q-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+    .q-hint { font-size: 12px; color: var(--accent); margin-bottom: 10px; }
+    .option-label {
+      display: flex; align-items: flex-start; padding: 10px 12px;
+      background: #161616; border: 1px solid var(--border);
+      border-radius: 9px; margin-bottom: 8px; cursor: pointer; font-size: 14px;
+    }
+    .option-label input { margin-right: 10px; margin-top: 3px; accent-color: var(--accent); transform: scale(1.15); }
+    .result-banner { padding: 16px; border-radius: 12px; text-align: center; margin-bottom: 14px; }
+    .result-banner.pass { background: rgba(76,175,80,0.15); border: 1px solid var(--success); }
+    .result-banner.fail { background: rgba(239,83,80,0.15); border: 1px solid var(--danger); }
+    .mistake-card {
+      background: rgba(239,83,80,0.08); border-left: 3px solid var(--danger);
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; font-size: 13px;
+    }
+    .mistake-q { font-weight: 600; margin-bottom: 4px; color: #fff; }
+    .mistake-your { color: #ef9a9a; }
+    .mistake-right { color: #a5d6a7; margin-top: 2px; }
+    .history-card {
+      background: #171717; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">☕ КОФЕСТАРС ОБУЧЕНИЕ</div>
+      <button id="adminBtn" class="admin-btn hidden" onclick="openHistory()">История</button>
+    </header>
+
+    <div id="screenLogin" class="card">
+      <h2>Добро пожаловать в команду!</h2>
+      <p>Для начала обучения укажи свои Фамилию и Имя. Прохождение строгое: следующий урок открывается при результате от 80%.</p>
+      <input type="text" id="fioInput" placeholder="Например: Иванов Иван" />
+      <button class="btn" onclick="startTraining()">Начать обучение</button>
+    </div>
+
+    <div id="screenModules" class="hidden">
+      <div class="card" style="padding: 12px 16px;">
+        <div style="font-size: 13px; color: var(--muted);">Стажёр: <strong id="userDisplay" style="color: var(--text);"></strong></div>
+      </div>
+      <div id="modulesList"></div>
+    </div>
+
+    <div id="screenLesson" class="hidden">
+      <button class="btn btn-secondary" style="margin-top:0; margin-bottom:12px; width:auto; padding:8px 14px; font-size:13px;" onclick="showModules()">← Назад к списку</button>
+      <div class="card">
+        <h2 id="lessonTitle"></h2>
+        <p id="lessonDesc">Посмотри видеоурок до конца и ответь на вопросы теста ниже.</p>
+        <video id="lessonVideo" controls playsinline preload="metadata"></video>
+      </div>
+
+      <div id="quizContainer" class="card">
+        <h3>Тест по теме</h3>
+        <div id="questionsList"></div>
+        <button class="btn" onclick="submitQuiz()">Завершить тест</button>
+      </div>
+
+      <div id="resultContainer" class="card hidden"></div>
+    </div>
+
+    <div id="screenHistory" class="hidden">
+      <button class="btn btn-secondary" style="margin-top:0; margin-bottom:12px; width:auto; padding:8px 14px; font-size:13px;" onclick="showModules()">← Назад</button>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0;">История прохождений</h2>
+          <button onclick="clearHistory()" style="background:none; border:none; color:var(--danger); font-size:12px; cursor:pointer;">Очистить</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============ CONFIG ============
+    const ADMIN_ID = 1579517458;
+    const BOT_TOKEN = '8521665344:AAE6d-ON2RBuMPZCZCvQGWcOD5jULwe_huQ';
+
+    // ============ TELEGRAM ============
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const tgUser = tg?.initDataUnsafe?.user || null;
+    const isAdmin = !!(tgUser && Number(tgUser.id) === ADMIN_ID);
+    if (isAdmin) document.getElementById('adminBtn').classList.remove('hidden');
+
+    // ============ MODULES ============
+    const MODULES = [
+      {
+        id: 1,
+        title: "1. Инвентарь",
+        video: "videos/1.mp4",
+        questions: [
+          { q: "1. Какое главное правило ухода за металлическим инвентарём (питчеры, холдеры)?", type: "single", opts: ["Тщательно мыть холодной водой", "Тщательно мыть водой с моющим средством", "Мыть в конце смены", "Тщательно мыть горячей водой"], ans: [3] },
+          { q: "2. Верно ли, что барное полотенце должно использоваться только для одной задачи?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "3. Нужно ли мыть металлический инвентарь с моющими средствами?", type: "single", opts: ["Да", "Нет"], ans: [1] },
+          { q: "4. Какие инструменты относятся к инвентарю для дозирования кофе?", type: "multi", opts: ["Холдер (рожок)", "Темпер", "Питчер", "Джиггер"], ans: [0, 1] },
+          { q: "5. Какие правила гигиены и ухода за инвентарём упоминаются в видео?", type: "multi", opts: ["Мыть металлический инвентарь только горячей водой без моющих средств", "Стирать тряпки и полотенца каждый день", "Хранить инвентарь на полотенцесушителе или чистой салфетке", "Использовать одно полотенце для всех задач"], ans: [0, 1, 2] },
+          { q: "6. Какие инструменты используются для работы с молоком?", type: "single", opts: ["Питчер (джаг)", "Щётка для группы", "Джиггер"], ans: [0] },
+          { q: "7. Что нужно делать с холдером после приготовления эспрессо?", type: "multi", opts: ["Сразу выбить таблетку кофе в нок-бокс", "Протереть корзинку холдера насухо барным полотенцем", "Оставить холдер сохнуть на воздухе", "Сразу приготовить следующий напиток, не очищая"], ans: [0, 1] }
+        ]
+      },
+      {
+        id: 2,
+        title: "2. Кофе и зерно",
+        video: "videos/2.mp4",
+        questions: [
+          { q: "1. Какая часть кофейного растения используется для приготовления кофе?", type: "single", opts: ["Листья", "Корни", "Ягода", "Цветы"], ans: [2] },
+          { q: "2. Как сухая (Natural) обработка влияет на вкус кофе?", type: "single", opts: ["Делает вкус более чистым, ярким и кислотным", "Придаёт более сладкий вкус, шоколадные ноты и плотное тело", "Полностью убирает кислотность из кофе", "Делает вкус более горьким и древесным"], ans: [1] },
+          { q: "3. Что характерно для тёмной обжарки?", type: "multi", opts: ["Сладость", "Вкус жжёного сахара", "Фруктовые ноты", "Горький вкус"], ans: [1, 3] },
+          { q: "4. Верно ли, что в робусте больше кофеина и горечи, чем в арабике?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "5. Правда ли, что зелёное кофейное зерно уже пахнет кофе?", type: "single", opts: ["Да", "Нет"], ans: [1] },
+          { q: "6. Используется ли в нашей кофейне робуста для приготовления напитков?", type: "single", opts: ["Да", "Нет"], ans: [1] },
+          { q: "7. Какие характеристики присущи светлой обжарке?", type: "single", opts: ["Сохраняется природная кислинка и фруктовые ноты", "Появляется выраженная горечь", "Зерно становится маслянистым", "Вкус становится более сбалансированным"], ans: [0] },
+          { q: "8. Какие способы обработки зерна упоминаются в видео?", type: "multi", opts: ["Мытая (Washed)", "Сухая (Natural)", "Полусухая (Honey)", "Ферментация в бочках"], ans: [0, 1, 2] },
+          { q: "9. Какие стадии обжарки были рассмотрены в ролике?", type: "multi", opts: ["Светлая", "Средняя", "Тёмная"], ans: [0, 1, 2] },
+          { q: "10. Что происходит с зерном при обжарке?", type: "multi", opts: ["Зерно меняет цвет", "Появляется аромат", "Кофеин полностью исчезает", "Развивается вкусовой профиль"], ans: [0, 1, 3] }
+        ]
+      },
+      {
+        id: 3,
+        title: "3. Молоко и пена",
+        video: "videos/3.mp4",
+        questions: [
+          { q: "1. Какие компоненты молока играют ключевую роль в формировании пены и сливочной текстуры?", type: "single", opts: ["Минералы и витамины", "Вода и лактоза", "Белки и жиры", "Кальций и углеводы"], ans: [2] },
+          { q: "2. Что происходит с коровьим молоком при нагревании выше 65°C?", type: "single", opts: ["Белки разрушаются, вкус ухудшается, пена становится сухой и песчаной", "Улучшается качество пены", "Молоко становится более сладким", "Жирность молока увеличивается"], ans: [0] },
+          { q: "3. По каким визуальным признакам можно определить, что микропена правильной текстуры?", type: "single", opts: ["Пена крупнопузырчатая и быстро расслаивается", "Поверхность гладкая, глянцевая и напоминает сметану", "На поверхности заметны крупные пузырьки воздуха", "Пена плотная и держится отдельным слоем над молоком"], ans: [1] },
+          { q: "4. Что необходимо сделать сразу после взбивания молока для ухода за оборудованием?", type: "single", opts: ["Выключить кофемашину", "Оставить форсунку остывать самостоятельно", "Очистить и продуть форсунку", "Промыть холдер горячей водой"], ans: [2] },
+          { q: "5. Мы используем безлактозное молоко?", type: "single", opts: ["Да", "Нет"], ans: [1] },
+          { q: "6. Используется ли в кофейне любое растительное молоко, даже если его нет в меню?", type: "single", opts: ["Да", "Нет"], ans: [1] },
+          { q: "7. Какие виды молока упоминаются в видео как используемые в кофейне?", type: "multi", opts: ["Коровье молоко 3.2–3.5%", "Безлактозное молоко", "Любое растительное молоко", "Только растительное молоко из меню"], ans: [0, 3] },
+          { q: "8. Какие признаки указывают, что молоко перегрето и его нельзя использовать?", type: "single", opts: ["Пена становится сухой и «песочной»", "Молоко по текстуре напоминает сметану", "Появляется глянцевая текстура"], ans: [0] },
+          { q: "9. Какие действия необходимы для получения микропены?", type: "multi", opts: ["Погрузить форсунку капучинатора под поверхность на 1–1,5 см", "Создать воронку (вихрь) в молоке", "Взбивать молоко на максимальной температуре", "Держать питчер только за стенки"], ans: [0, 1] }
+        ]
+      },
+      {
+        id: 4,
+        title: "4. Кофемашина",
+        video: "videos/4.mp4",
+        questions: [
+          { q: "1. За что отвечают кнопки на кофемашине?", type: "single", opts: ["Пролив латте", "Пролив группы", "Включение кофемашины", "Запуск форсунки"], ans: [1] },
+          { q: "2. С какой целью выполняют пролив группы перед приготовлением первого напитка?", type: "single", opts: ["Чтобы увеличить крепость кофе", "Чтобы смыть остатки накипи и застоявшуюся воду", "Чтобы уменьшить расход кофе", "Чтобы ускорить приготовление напитка"], ans: [1] },
+          { q: "3. За что отвечает форсунка в кофемашине?", type: "single", opts: ["За подачу кипятка", "За ручку для упора", "За подачу пара", "Все варианты правильные"], ans: [2] },
+          { q: "4. Верно ли, что форсунка (паровая трубка) используется для взбивания молока?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "5. Правда ли, что после каждого взбивания молока нужно протереть форсунку и спустить пар?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "6. Нужно ли ждать индикатор готовности, прежде чем начинать готовить напитки?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "7. Какие элементы кофемашины упоминаются в видео?", type: "multi", opts: ["Группа (групповая головка)", "Дисплей/кнопки", "Форсунка (паровая трубка)", "Кран кипятка", "Поддон для сбора капель"], ans: [0, 1, 2, 3, 4] },
+          { q: "8. Какие действия с кофемашиной обязательны ежедневно?", type: "single", opts: ["Пролив после приготовления каждого напитка", "Чистка группы специальной щёткой", "Замыв кофемашины после смены", "Все варианты правильные"], ans: [3] },
+          { q: "9. Какие действия входят в подготовку к смене?", type: "multi", opts: ["Включить машину кнопкой питания", "Подождать, пока загорится индикатор готовности", "Сделать пролив группы с кофейной таблеткой", "Сразу приготовить первый напиток"], ans: [0, 1, 2] }
+        ]
+      },
+      {
+        id: 5,
+        title: "5. Кофемолка",
+        video: "videos/5.mp4",
+        questions: [
+          { q: "1. Почему кофемолка играет более важную роль для вкуса кофе, чем кофемашина?", type: "single", opts: ["Потому что от неё зависит вкус приготовленного кофе", "Потому что она быстрее готовит кофе", "Потому что она нагревает воду для заваривания", "Потому что она влияет на температуру напитка"], ans: [0] },
+          { q: "2. Какое основное правило следует соблюдать при регулировке степени помола?", type: "single", opts: ["Менять настройку только во время работы кофемашины", "Делать изменения резко, чтобы быстрее добиться результата", "Делать микрокорректировки", "Регулировать помол только раз в неделю"], ans: [2] },
+          { q: "3. Что необходимо проверить в бункере кофемолки перед началом смены?", type: "single", opts: ["Наличие воды, чтобы избежать пересыхания зерна", "Наличие и свежесть кофейных зёрен для стабильного вкуса", "Температуру бункера для правильной экстракции", "Уровень помола, чтобы ускорить работу кофемашины"], ans: [1] },
+          { q: "4. Верно ли, что жернова в кофемолке перетирают зерно, а не рубят его?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "5. Правда ли, что для чистки жерновов и желоба можно использовать мокрую тряпку?", type: "single", opts: ["Да", "Нет"], ans: [1] },
+          { q: "6. Нужно ли использовать весы при настройке помола для эспрессо?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "7. Какие признаки указывают, что помол слишком крупный (недоэкстракция)?", type: "multi", opts: ["Время приготовления 18 секунд при выходе 36 г", "Выход 36 г при закладке 18 г", "Вкус плоский, кислый", "Время приготовления 36 секунд при выходе 36 г"], ans: [0, 2] },
+          { q: "8. Какие действия входят в ежедневное обслуживание кофемолки?", type: "multi", opts: ["Протирать корпус", "Чистить желоб специальной щёткой", "Разбирать и полностью чистить раз в неделю", "Мыть жернова водой"], ans: [0, 1] },
+          { q: "9. Какие элементы кофемолки упоминаются в видео?", type: "multi", opts: ["Бункер для зерна", "Верхний (неподвижный) жернов", "Нижний (вращающийся) жернов", "Паровой кран"], ans: [0, 1, 2] },
+          { q: "10. Что нужно сделать, если во время работы закончилось зерно в бункере?", type: "multi", opts: ["Немедленно досыпать зерно", "Продолжить работу, пока не закончится заказ", "Сделать микро-корректировку помола", "Следить, чтобы помол не перегрелся"], ans: [0, 2] }
+        ]
+      },
+      {
+        id: 6,
+        title: "6. Кофейные напитки",
+        video: "videos/6.mp4",
+        questions: [
+          { q: "1. Что означает аббревиатура ТТК и зачем она нужна бариста?", type: "single", opts: ["Температура термоконтроля, влияющая на вкус", "Тип термопресса для кофе", "Техника тренировки кофейных навыков", "Технологическая карта, определяющая стандарты приготовления"], ans: [3] },
+          { q: "2. Какой главный принцип приготовления американо помогает сохранить крема?", type: "single", opts: ["Сначала добавляют воду, затем эспрессо", "Сначала готовят эспрессо, затем аккуратно добавляют воду", "Одновременно смешивают воду и эспрессо", "Используют холодную воду для стабилизации крема"], ans: [0] },
+          { q: "3. По каким трём основным критериям оценивают качество готового напитка?", type: "single", opts: ["Температура, цвет и форма чашки", "Время приготовления, стоимость и подача", "Вкус, аромат и внешний вид напитка", "Объём, упаковка и скорость приготовления"], ans: [2] },
+          { q: "4. Верно ли, что эспрессо является основой для всех остальных кофейных напитков?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "5. Правда ли, что для латте используется больше молока и меньше пены, чем для капучино?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "6. Является ли флэт-уайт напитком с толстой шапкой пены сверху?", type: "single", opts: ["Да", "Нет"], ans: [1] },
+          { q: "7. Какие напитки относятся к группе «Кофе с молоком»?", type: "multi", opts: ["Капучино", "Латте", "Флэт-уайт", "Американо"], ans: [0, 1, 2] },
+          { q: "8. Какие характеристики соответствуют флэт-уайт?", type: "single", opts: ["Больше пены, меньше молока", "Много молока и тонкий слой пены", "Микропена и много молока"], ans: [1] },
+          { q: "9. Что необходимо проверить при оценке качества напитка?", type: "multi", opts: ["Наличие крема на поверхности", "Глянцевая текстура пены", "Приятный аромат, без запаха горелого", "Соответствие вкуса меню"], ans: [0, 1, 2, 3] },
+          { q: "10. Какие дескрипторы характерны для сбалансированного эспрессо?", type: "multi", opts: ["Шоколад", "Орехи", "Карамель", "Ягоды"], ans: [0, 1, 2, 3] }
+        ]
+      },
+      {
+        id: 7,
+        title: "7. Некофейные напитки",
+        video: "videos/7.mp4",
+        questions: [
+          { q: "1. На каком основном принципе строится приготовление некофейных напитков?", type: "single", opts: ["Использование только холодных ингредиентов", "Максимальное ускорение процесса", "Важно не просто смешать ингредиенты, а сохранить баланс вкуса", "Использование только натуральных подсластителей"], ans: [2] },
+          { q: "2. Чем отличаются чёрный и зелёный чай по вкусу и технологии заваривания?", type: "single", opts: ["Чёрный заваривается холодной водой, зелёный — горячей", "Чёрный насыщеннее и заваривается горячее, зелёный мягче и при более низкой температуре", "Оба завариваются одинаково, различается только время", "Зелёный всегда содержит больше кофеина"], ans: [1] },
+          { q: "3. Верно ли, что травяной чай — это база из цветов и трав?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "4. Верно ли, что травяной чай (фиточай) часто не содержит кофеина?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "5. Правда ли, что для какао используется база из какао-порошка и молока?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "6. Нужно ли использовать свежекипячёную воду для заваривания чая?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "7. Какие виды чая упоминаются в видео?", type: "multi", opts: ["Чёрный чай", "Зелёный чай", "Травяной чай (фиточай)", "Улун"], ans: [0, 1, 2] },
+          { q: "8. Какие группы некофейных напитков рассматриваются в видео?", type: "multi", opts: ["Чайная карта", "Какао и горячие напитки на основе молока", "Лимонады"], ans: [0, 1] }
+        ]
+      },
+      {
+        id: 8,
+        title: "8. Сервис и чистота",
+        video: "videos/8.mp4",
+        questions: [
+          { q: "1. Какова основная идея сервиса, представленная в начале видео?", type: "single", opts: ["Максимально быстро обслужить клиентов", "Создавать качественный продукт независимо от скорости", "Делать так, чтобы гость чувствовал себя комфортно", "Увеличивать продажи любой ценой"], ans: [2] },
+          { q: "2. Как правильно использовать две тряпки при уборке рабочего места?", type: "single", opts: ["Использовать обе тряпки для любых поверхностей", "Мокрая — для протирания пятен, сухая — для пролитого напитка/молока", "Использовать одну тряпку 10 минут, вторую про запас", "Чередовать тряпки каждые 15 минут"], ans: [1] },
+          { q: "3. Каким должно быть состояние рук бариста во время работы?", type: "single", opts: ["Допускаются украшения и яркий маникюр", "Руки чистые, без повреждений, украшений и с короткими ногтями", "Можно работать в перчатках только при желании", "Допускается использование кремов с сильным запахом"], ans: [1] },
+          { q: "4. Верно ли, что на зоне отдачи (Front Bar) может быть мокрая тряпка?", type: "single", opts: ["Да", "Нет"], ans: [1] },
+          { q: "5. Правда ли, что питчеры после мытья должны блестеть?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "6. Является ли бейдж обязательным элементом формы сотрудника?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "7. Какие действия запрещены в рабочей зоне согласно стандартам?", type: "single", opts: ["Пить из шотов и питчеров", "Использовать одну и ту же тряпку для мокрой и сухой уборки", "Все ответы правильные", "Все ответы не правильные"], ans: [2] },
+          { q: "8. Верно ли, что классические напитки необходимо приготовить за 2 минуты?", type: "single", opts: ["Да", "Нет"], ans: [0] }
+        ]
+      },
+      {
+        id: 9,
+        title: "9. Работа с гостем",
+        video: "videos/9.mp4",
+        questions: [
+          { q: "1. В чём состоит ключевой принцип сервиса, озвученный в начале видео?", type: "single", opts: ["Установить зрительный контакт", "Сделать акцент на количестве проданных напитков", "Максимально быстро обслужить всех гостей", "Работать только с постоянными клиентами"], ans: [0] },
+          { q: "2. Зачем важно информировать гостя о примерном времени ожидания сложного заказа?", type: "single", opts: ["Чтобы уменьшить количество заказов", "Чтобы снять тревожность гостя", "Чтобы ускорить приготовление напитка", "Чтобы показать сложность работы бариста"], ans: [1] },
+          { q: "3. Какие действия необходимы при работе с возражениями?", type: "multi", opts: ["Согласиться с гостем «Я тебя понимаю»", "Проявить эмпатию «Мне жаль»", "Сказать гостю «Ты не прав»", "Переделать «Я исправлю»"], ans: [0, 1, 3] },
+          { q: "4. Правда ли, что при выдаче напитка нужно назвать его и повторить особенности (декаф)?", type: "single", opts: ["Да", "Нет"], ans: [0] },
+          { q: "5. Можно ли обсуждать с гостем политику или личные проблемы в рамках small talk?", type: "single", opts: ["Да", "Нет"], ans: [1] },
+          { q: "6. Какие вопросы помогают выявить потребность гостя в начале диалога?", type: "multi", opts: ["«Что будете заказывать?»", "«Готовы сделать заказ или помочь вам с выбором?»", "«Вам что-то подсказать по нашему меню?»", "«Вам как обычно?»"], ans: [1, 2] },
+          { q: "7. Какие темы подходят для small talk с гостем?", type: "multi", opts: ["Погода", "Как проходит день гостя", "Религия", "Флирт"], ans: [0, 1] },
+          { q: "8. Как правильно сделать рекомендацию гостю, чтобы это не выглядело навязыванием?", type: "multi", opts: ["Связать добавку (сироп) со вкусом напитка", "Предложить альтернативу по вкусовым предпочтениям", "Просто спросить: «Возьмёте сироп?»", "Предложить увеличить порцию"], ans: [0, 1] }
+        ]
+      },
+      {
+        id: 10,
+        title: "10. Итоговый экзамен",
+        video: "videos/10.mp4",
+        isFinal: true,
+        questions: [
+          { q: "1. Как сухая (Natural) обработка влияет на вкус кофе?", type: "single", opts: ["Делает вкус более чистым, ярким и кислотным", "Придаёт более сладкий вкус, шоколадные ноты и плотное тело", "Полностью убирает кислотность из кофе", "Делает вкус более горьким и древесным"], ans: [1] },
+          { q: "2. Используется ли в нашей кофейне робуста для приготовления напитков?", type: "single", opts: ["Да", "Нет"], ans: [1] },
+          { q: "3. Что характерно для тёмной обжарки?", type: "multi", opts: ["Сладость", "Вкус жжёного сахара", "Фруктовые ноты", "Горький вкус"], ans: [1, 3] },
+          { q: "4. Какие характеристики присущи светлой обжарке?", type: "single", opts: ["Сохраняется природная кислинка и фруктовые ноты", "Появляется выраженная горечь", "Зерно становится маслянистым", "Вкус становится более сбалансированным"], ans: [0] },
+          { q: "5. Какие компоненты молока играют ключевую роль в формировании пены и сливочной текстуры?", type: "single", opts: ["Минералы и витамины", "Вода и лактоза", "Белки и жиры", "Кальций и углеводы"], ans: [2] },
+          { q: "6. Что необходимо сделать сразу после взбивания молока для ухода за оборудованием?", type: "single", opts: ["Выключить кофемашину", "Оставить форсунку остывать самостоятельно", "Очистить и продуть форсунку", "Промыть холдер горячей водой"], ans: [2] },
+          { q: "7. Какие признаки указывают, что молоко перегрето?", type: "single", opts: ["Пена становится сухой и «песочной»", "Молоко по текстуре напоминает сметану", "Появляется глянцевая текстура"], ans: [0] },
+          { q: "8. Какое основное правило при регулировке степени помола?", type: "single", opts: ["Менять настройку только во время работы кофемашины", "Делать изменения резко", "Делать микрокорректировки", "Регулировать помол только раз в неделю"], ans: [2] },
+          { q: "9. Что нужно сделать, если во время работы закончилось зерно в бункере?", type: "multi", opts: ["Немедленно досыпать зерно", "Продолжить работу, пока не закончится заказ", "Сделать микро-корректировку помола", "Следить, чтобы помол не перегрелся"], ans: [0, 2] },
+          { q: "10. Какие инструменты относятся к инвентарю для дозирования кофе?", type: "multi", opts: ["Холдер (рожок)", "Темпер", "Питчер", "Джиггер"], ans: [0, 1] },
+          { q: "11. Что нужно делать с холдером после приготовления эспрессо?", type: "multi", opts: ["Сразу выбить таблетку кофе в нок-бокс", "Протереть корзинку холдера насухо барным полотенцем", "Оставить холдер сохнуть на воздухе", "Сразу приготовить следующий напиток, не очищая"], ans: [0, 1] },
+          { q: "12. Что означает аббревиатура ТТК?", type: "single", opts: ["Температура термоконтроля", "Тип термопресса", "Техника тренировки навыков", "Технологическая карта стандартов приготовления"], ans: [3] },
+          { q: "13. Какой главный принцип приготовления американо помогает сохранить крема?", type: "single", opts: ["Сначала вода, затем эспрессо", "Сначала готовят эспрессо, затем аккуратно добавляют воду", "Одновременно смешивать", "Использовать холодную воду"], ans: [0] },
+          { q: "14. Какие дескрипторы характерны для сбалансированного эспрессо?", type: "multi", opts: ["Шоколад", "Орехи", "Карамель", "Ягоды"], ans: [0, 1, 2, 3] },
+          { q: "15. На каком принципе строится приготовление некофейных напитков?", type: "single", opts: ["Только холодные ингредиенты", "Максимальное ускорение", "Сохранить баланс вкуса", "Только натуральные подсластители"], ans: [2] },
+          { q: "16. Чем отличаются чёрный и зелёный чай?", type: "single", opts: ["Чёрный — холодной водой, зелёный — горячей", "Чёрный насыщеннее и горячее, зелёный мягче и прохладнее", "Завариваются одинаково", "Зелёный всегда содержит больше кофеина"], ans: [1] },
+          { q: "17. Какова основная идея сервиса?", type: "single", opts: ["Быстро обслужить клиентов", "Качественный продукт независимо от скорости", "Гость должен чувствовать себя комфортно", "Увеличивать продажи любой ценой"], ans: [2] },
+          { q: "18. Какие действия запрещены в рабочей зоне согласно стандартам?", type: "single", opts: ["Пить из шотов и питчеров", "Использовать одну тряпку для мокрой и сухой уборки", "Все ответы правильные", "Все ответы не правильные"], ans: [2] },
+          { q: "19. Зачем важно информировать гостя о времени ожидания сложного заказа?", type: "single", opts: ["Чтобы уменьшить количество заказов", "Чтобы снять тревожность гостя", "Чтобы ускорить приготовление", "Чтобы показать сложность работы"], ans: [1] },
+          { q: "20. Какие действия необходимы при работе с возражениями?", type: "multi", opts: ["Согласиться «Я тебя понимаю»", "Проявить эмпатию «Мне жаль»", "Сказать «Ты не прав»", "Переделать «Я исправлю»"], ans: [0, 1, 3] },
+          { q: "21. Как правильно сделать рекомендацию гостю, чтобы это не выглядело навязыванием?", type: "multi", opts: ["Связать добавку (сироп) со вкусом напитка", "Предложить альтернативу по вкусовым предпочтениям", "Просто спросить: «Возьмёте сироп?»", "Предложить увеличить порцию"], ans: [0, 1] }
+        ]
+      }
+    ];
+
+    // ============ STATE ============
+    let state = JSON.parse(localStorage.getItem('kofestars_state') || 'null') || {
+      fio: '', unlockedIndex: 0, scores: {}
+    };
+    let currentModuleIdx = 0;
+
+    function saveState() { localStorage.setItem('kofestars_state', JSON.stringify(state)); }
+
+    function init() {
+      if (state.fio) {
+        document.getElementById('fioInput').value = state.fio;
+        showModules();
+      } else if (tgUser) {
+        const autoName = [tgUser.last_name, tgUser.first_name].filter(Boolean).join(' ');
+        if (autoName) document.getElementById('fioInput').value = autoName;
+      }
+    }
+
+    function startTraining() {
+      const val = document.getElementById('fioInput').value.trim();
+      if (val.length < 3) { alert('Пожалуйста, введи Фамилию и Имя'); return; }
+      state.fio = val;
+      saveState();
+      showModules();
+    }
+
+    function hideAllScreens() {
+      ['screenLogin', 'screenModules', 'screenLesson', 'screenHistory'].forEach(id =>
+        document.getElementById(id).classList.add('hidden')
+      );
+      const vid = document.getElementById('lessonVideo');
+      vid.pause();
+    }
+
+    function showModules() {
+      hideAllScreens();
+      document.getElementById('screenModules').classList.remove('hidden');
+      document.getElementById('userDisplay').textContent = state.fio;
+      const list = document.getElementById('modulesList');
+      list.innerHTML = '';
+
+      MODULES.forEach((mod, idx) => {
+        const isLocked = !isAdmin && idx > state.unlockedIndex;
+        const score = state.scores[mod.id];
+        const isDone = score !== undefined && score >= 80;
+
+        const div = document.createElement('div');
+        div.className = `module-item ${isLocked ? 'locked' : ''} ${isDone ? 'done' : ''}`;
+        let badgeHtml = `<span class="badge">Открыто</span>`;
+        if (isLocked) badgeHtml = `<span class="badge lock">🔒 Закрыто</span>`;
+        else if (isDone) badgeHtml = `<span class="badge done">✓ ${score}%</span>`;
+
+        div.innerHTML = `
+          <div>
+            <div class="module-title">${mod.title}</div>
+            <div class="module-sub">Видео + тест (${mod.questions.length} вопр.)</div>
+          </div>${badgeHtml}`;
+        if (!isLocked) div.onclick = () => openModule(idx);
+        list.appendChild(div);
+      });
+    }
+
+    function openModule(idx) {
+      currentModuleIdx = idx;
+      const mod = MODULES[idx];
+      hideAllScreens();
+      document.getElementById('screenLesson').classList.remove('hidden');
+      document.getElementById('lessonTitle').textContent = mod.title;
+
+      const videoEl = document.getElementById('lessonVideo');
+      videoEl.onerror = () => {
+        document.getElementById('lessonDesc').innerHTML =
+          '<span style="color:var(--danger)">⚠ Видео недоступно. Сообщите администратору.</span>';
+      };
+      videoEl.src = mod.video;
+      videoEl.load();
+
+      const resultContainer = document.getElementById('resultContainer');
+      resultContainer.classList.add('hidden');
+      resultContainer.innerHTML = '';
+      document.getElementById('lessonDesc').textContent =
+        'Внимательно посмотри видеоурок и ответь на вопросы теста ниже. Для перехода дальше нужно набрать минимум 80%.';
+      document.getElementById('quizContainer').classList.remove('hidden');
+      renderQuestions(mod.questions);
+      window.scrollTo(0, 0);
+    }
+
+    function renderQuestions(questions) {
+      const qList = document.getElementById('questionsList');
+      qList.innerHTML = '';
+      questions.forEach((item, qIdx) => {
+        const box = document.createElement('div');
+        box.className = 'question-box';
+        const inputType = item.type === 'multi' ? 'checkbox' : 'radio';
+        const hint = item.type === 'multi' ? 'Можно выбрать несколько вариантов' : 'Выбери один вариант';
+        let optsHtml = '';
+        item.opts.forEach((optText, oIdx) => {
+          optsHtml += `
+            <label class="option-label">
+              <input type="${inputType}" name="q_${qIdx}" value="${oIdx}" />
+              <span>${optText}</span>
+            </label>`;
+        });
+        box.innerHTML = `<div class="q-title">${item.q}</div><div class="q-hint">${hint}</div>${optsHtml}`;
+        qList.appendChild(box);
+      });
+    }
+
+    async function submitQuiz() {
+      const mod = MODULES[currentModuleIdx];
+      let correctCount = 0;
+      const mistakes = [];
+
+      for (let i = 0; i < mod.questions.length; i++) {
+        const item = mod.questions[i];
+        const checked = Array.from(document.querySelectorAll(`input[name="q_${i}"]:checked`)).map(el => Number(el.value));
+        if (checked.length === 0) { alert(`Ответь на вопрос №${i + 1}`); return; }
+
+        const isRight = checked.length === item.ans.length && checked.every(v => item.ans.includes(v));
+        if (isRight) correctCount++;
+        else mistakes.push({
+          question: item.q,
+          userAns: checked.map(idx => item.opts[idx]).join(', '),
+          rightAns: item.ans.map(idx => item.opts[idx]).join(', ')
+        });
+      }
+
+      const percent = Math.round((correctCount / mod.questions.length) * 100);
+      const passed = percent >= 80;
+
+      if (passed) {
+        state.scores[mod.id] = Math.max(state.scores[mod.id] || 0, percent);
+        if (currentModuleIdx + 1 > state.unlockedIndex && currentModuleIdx + 1 < MODULES.length) {
+          state.unlockedIndex = currentModuleIdx + 1;
+        }
+        saveState();
+      }
+
+      saveToHistory({
+        date: new Date().toLocaleString('ru-RU'),
+        fio: state.fio,
+        username: tgUser?.username ? `@${tgUser.username}` : 'нет username',
+        module: mod.title,
+        percent,
+        passed,
+        mistakes
+      });
+
+      sendReportToTelegram(mod, percent, passed, mistakes);
+      showResultScreen(mod, percent, passed, mistakes);
+    }
+
+    function showResultScreen(mod, percent, passed, mistakes) {
+      document.getElementById('quizContainer').classList.add('hidden');
+      const resBox = document.getElementById('resultContainer');
+      resBox.classList.remove('hidden');
+
+      let html = `
+        <div class="result-banner ${passed ? 'pass' : 'fail'}">
+          <div style="font-size: 28px; font-weight: 800; margin-bottom: 4px;">${percent}%</div>
+          <div style="font-weight: 600; font-size: 16px;">
+            ${passed ? 'Отличный результат! Тест сдан.' : 'Недостаточно баллов (нужно минимум 80%).'}
+          </div>
+        </div>`;
+
+      if (mistakes.length > 0 && (!passed || mod.isFinal)) {
+        html += `<h3 style="margin-top:16px; margin-bottom:10px; font-size:16px;">Разбор ошибок (${mistakes.length}):</h3>`;
+        mistakes.forEach(m => {
+          html += `
+            <div class="mistake-card">
+              <div class="mistake-q">${m.question}</div>
+              <div class="mistake-your">✖ Твой ответ: ${m.userAns}</div>
+              <div class="mistake-right">✔ Правильно: ${m.rightAns}</div>
+            </div>`;
+        });
+      }
+
+      if (passed) {
+        if (mod.isFinal) {
+          html += `<div style="margin-top: 16px; text-align: center;">
+            <h3>Поздравляем с успешной сдачей итогового экзамена!</h3>
+            <p>Теоретическая часть полностью пройдена.</p></div>`;
+        } else if (currentModuleIdx + 1 < MODULES.length) {
+          html += `<button class="btn" onclick="openModule(${currentModuleIdx + 1})">Перейти к следующему уроку →</button>`;
+        }
+        html += `<button class="btn btn-secondary" onclick="showModules()">Вернуться к списку тем</button>`;
+      } else {
+        html += `<button class="btn" onclick="openModule(${currentModuleIdx})">Пересмотреть видео и пройти заново</button>`;
+      }
+
+      resBox.innerHTML = html;
+      resBox.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function saveToHistory(entry) {
+      const history = JSON.parse(localStorage.getItem('kofestars_history') || '[]');
+      history.unshift(entry);
+      localStorage.setItem('kofestars_history', JSON.stringify(history.slice(0, 100)));
+    }
+
+    function openHistory() {
+      hideAllScreens();
+      document.getElementById('screenHistory').classList.remove('hidden');
+      const list = document.getElementById('historyList');
+      const history = JSON.parse(localStorage.getItem('kofestars_history') || '[]');
+      if (history.length === 0) { list.innerHTML = '<p>История пока пуста.</p>'; return; }
+
+      list.innerHTML = history.map(h => {
+        let mistakesHtml = '';
+        if (h.mistakes && h.mistakes.length > 0) {
+          mistakesHtml = `<div style="margin-top:8px; padding-top:8px; border-top:1px solid #333; color:#ef9a9a;">
+            <strong>Ошибки (${h.mistakes.length}):</strong><br>
+            ${h.mistakes.map(m => `• ${m.question} <i>(Ответ: ${m.userAns})</i>`).join('<br>')}
+          </div>`;
+        }
+        return `<div class="history-card">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${h.fio}</strong>
+            <span style="color:${h.passed ? '#81c784' : '#ef9a9a'}; font-weight:700;">${h.percent}%</span>
+          </div>
+          <div style="color:var(--muted); font-size:12px; margin-top:2px;">${h.module} • ${h.date} (${h.username})</div>
+          ${mistakesHtml}
+        </div>`;
+      }).join('');
+    }
+
+    function clearHistory() {
+      if (confirm('Очистить историю на этом устройстве?')) {
+        localStorage.removeItem('kofestars_history');
+        openHistory();
+      }
+    }
+
+    async function sendReportToTelegram(mod, percent, passed, mistakes) {
+      const userTag = tgUser?.username ? `@${tgUser.username}` : (tgUser?.id ? `ID: ${tgUser.id}` : 'неизвестен');
+      const statusEmoji = passed ? '✅ СДАНО' : '❌ НЕ СДАНО';
+
+      let text = `<b>📚 Обучение Кофестарс</b>\n`;
+      text += `👤 <b>Стажёр:</b> ${state.fio} (${userTag})\n`;
+      text += `📖 <b>Тема:</b> ${mod.title}\n`;
+      text += `📊 <b>Результат:</b> ${percent}% (${statusEmoji})`;
+
+      if (mistakes.length > 0 && (!passed || mod.isFinal)) {
+        text += `\n\n<b>Ошибки (${mistakes.length}):</b>\n`;
+        mistakes.forEach((m, idx) => {
+          text += `${idx + 1}. ${m.question}\n   <i>Выбрано:</i> ${m.userAns}\n`;
+        });
+      }
+
+      try {
+        await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: ADMIN_ID,
+            text: text,
+            parse_mode: 'HTML'
+          })
+        });
+      } catch (e) {
+        console.error('Ошибка отправки отчёта:', e);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
