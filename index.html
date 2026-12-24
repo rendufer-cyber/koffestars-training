@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Кофестарс — Обучение бариста</title>
+<title>Коффестарс — Обучение бариста</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#f3f4f8;--surface:#fff;--text:#1e2022;--muted:#6c757d;--primary:#5e35b1;--primary-light:#ede7f6;--primary-grad:linear-gradient(135deg,#673ab7 0%,#3f51b5 100%);--accent:#00897b;--accent-light:#e0f2f1;--border:#e2e8f0;--danger:#e53935;--danger-light:#ffebee;--success:#2e7d32;--success-light:#e8f5e9;--shadow:0 4px 14px rgba(0,0,0,.04)}
@@ -65,36 +65,30 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
   </div>
   <p class="app-header__desc">Посмотри видеоурок и ответь на вопросы теста. Следующий урок откроется после результата от 80%.</p>
 </header>
-
 <div id="admin-bar" class="admin-bar">
   <button type="button" id="adminBtn" class="admin-open-btn" onclick="openHistory()">📊 История прохождений</button>
 </div>
-
 <main class="container">
-
   <div id="screenWelcome" class="card" style="text-align:center;">
     <div style="font-size:56px;line-height:1;margin:8px 0 12px;">☕</div>
     <h2 style="margin-bottom:8px;">Мы — команда «Коффестарс»</h2>
     <p>Рады видеть тебя в нашей команде!</p>
     <p>Здесь короткие видеоуроки и тесты помогут тебе быстро войти в работу и делать кофе так, как мы любим.</p>
-    <p style="font-size:13px;">10 уроков + итоговый экзамен. Следующий урок открывается после 80%.</p>
+    <p style="font-size:13px;">9 уроков + итоговый экзамен. Следующий урок открывается после 80%.</p>
     <button class="btn" onclick="fromWelcome()" style="margin-top:8px;">Поехали 🚀</button>
   </div>
-
   <div id="screenLogin" class="card hidden">
     <h2>Давай познакомимся</h2>
     <p>Укажи свои Фамилию и Имя, чтобы начать обучение.</p>
     <input type="text" id="fioInput" placeholder="Например: Иванов Иван" />
     <button class="btn" onclick="startTraining()">Начать обучение</button>
   </div>
-
   <div id="screenModules" class="hidden">
     <div class="card" style="padding:12px 14px;">
       <div style="font-size:13px;color:var(--muted);">Стажёр: <strong id="userDisplay" style="color:var(--text);"></strong></div>
     </div>
     <div id="modulesList"></div>
   </div>
-
   <div id="screenLesson" class="hidden">
     <button class="btn btn-secondary" style="margin-top:0;margin-bottom:12px;width:auto;padding:8px 14px;font-size:13px;" onclick="showModules()">← Назад к списку</button>
     <div class="card">
@@ -109,7 +103,6 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
     </div>
     <div id="resultContainer" class="card hidden"></div>
   </div>
-
   <div id="screenHistory" class="hidden">
     <button class="btn btn-secondary" style="margin-top:0;margin-bottom:12px;width:auto;padding:8px 14px;font-size:13px;" onclick="showModules()">← Назад</button>
     <div class="card">
@@ -121,22 +114,18 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
     </div>
   </div>
 </main>
-
 <script>
   const ADMIN_ID = 1579517458;
   const WORKER_URL = "https://mute-salad-3e43kofestars-study.rendufer.workers.dev";
-
   const tg = window.Telegram?.WebApp;
   if (tg) { tg.ready(); tg.expand(); }
   const tgUser = tg?.initDataUnsafe?.user || null;
   const isUrlAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
   const isAdmin = (tgUser && Number(tgUser.id) === ADMIN_ID) || isUrlAdmin;
-
   if (isAdmin) {
     document.getElementById('admin-bar').classList.add('visible');
     document.getElementById('mode-badge').textContent = 'Руководитель';
   }
-
   /* ===================== MODULES ===================== */
   const MODULES=[
 {id:0,title:"1. Кофе и зерно",video:"videos/1.mp4",questions:[
@@ -260,17 +249,13 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
 {q:"21. Как правильно сделать рекомендацию гостю, чтобы это не выглядело навязыванием?",type:"multi",opts:["Связать добавку (сироп) со вкусом напитка","Предложить альтернативу по вкусовым предпочтениям","Просто спросить: «Возьмёте сироп?»","Предложить увеличить порцию"],ans:[0,1]}
 ]}
 ];
-
-  let state = JSON.parse(localStorage.getItem('kofestars_state') || 'null') || { fio:'', unlockedIndex:0, scores:{} };
+  let state = JSON.parse(localStorage.getItem('koffestars_state') || localStorage.getItem('kofestars_state') || 'null') || { fio:'', unlockedIndex:0, scores:{} };
   let currentModuleIdx = 0;
-
-  function saveState(){ localStorage.setItem('kofestars_state', JSON.stringify(state)); }
-
+  function saveState(){ localStorage.setItem('koffestars_state', JSON.stringify(state)); }
   function init(){
     hideAllScreens();
     document.getElementById('screenWelcome').classList.remove('hidden');
   }
-
   function fromWelcome(){
     if (state.fio) { showModules(); return; }
     hideAllScreens();
@@ -280,14 +265,12 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
       if (autoName) document.getElementById('fioInput').value = autoName;
     }
   }
-
   function startTraining(){
     const val = document.getElementById('fioInput').value.trim();
     if (val.length < 3) { alert('Пожалуйста, введи Фамилию и Имя'); return; }
     state.fio = val; saveState();
     showModules();
   }
-
   function hideAllScreens(){
     ['screenWelcome','screenLogin','screenModules','screenLesson','screenHistory'].forEach(id => {
       const el = document.getElementById(id);
@@ -296,7 +279,6 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
     const vid = document.getElementById('lessonVideo');
     if (vid) vid.pause();
   }
-
   function showModules(){
     hideAllScreens();
     document.getElementById('screenModules').classList.remove('hidden');
@@ -317,7 +299,6 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
       list.appendChild(div);
     });
   }
-
   function openModule(idx){
     currentModuleIdx = idx;
     const mod = MODULES[idx];
@@ -335,7 +316,6 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
     renderQuestions(mod.questions);
     window.scrollTo(0, 0);
   }
-
   function renderQuestions(questions){
     const qList = document.getElementById('questionsList');
     qList.innerHTML = '';
@@ -352,7 +332,6 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
       qList.appendChild(box);
     });
   }
-
   async function submitQuiz(){
     const mod = MODULES[currentModuleIdx];
     let correctCount = 0;
@@ -380,23 +359,44 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
       }
       saveState();
     }
-    saveToHistory({
+    const record = {
       date: new Date().toLocaleString('ru-RU'),
       fio: state.fio,
       username: tgUser?.username ? '@' + tgUser.username : 'нет username',
+      tgId: tgUser?.id || null,
       module: mod.title,
       percent: percent,
       passed: passed,
       mistakes: mistakes
-    });
+    };
+    saveToHistory(record);
 
-    // Отчёт руководителю — ТОЛЬКО за успешно сданный итоговый экзамен.
+    // Отправляем запись в облако KV, а уведомление в Telegram — ТОЛЬКО при успешной сдаче итогового теста
+    let reportText = null;
     if (mod.isFinal && passed) {
-      sendReportToTelegram(mod, percent, passed, mistakes);
+      const userTag = tgUser?.username ? '@' + tgUser.username : (tgUser?.id ? 'ID: ' + tgUser.id : 'неизвестен');
+      reportText = '<b>🎓 Обучение Коффестарс — итоговый тест сдан!</b>
+';
+      reportText += '👤 <b>Стажёр:</b> ' + state.fio + ' (' + userTag + ')
+';
+      reportText += '📖 <b>Тема:</b> ' + mod.title + '
+';
+      reportText += '📊 <b>Результат:</b> ' + percent + '% (✅ СДАНО)';
+      if (mistakes.length > 0) {
+        reportText += '
+
+<b>Ошибки (' + mistakes.length + '):</b>
+';
+        mistakes.forEach((m, idx) => {
+          reportText += (idx + 1) + '. ' + m.question + '
+   <i>Выбрано:</i> ' + m.userAns + '
+';
+        });
+      }
     }
+    syncWithWorker(record, reportText);
     showResultScreen(mod, percent, passed, mistakes);
   }
-
   function showResultScreen(mod, percent, passed, mistakes){
     document.getElementById('quizContainer').classList.add('hidden');
     const resBox = document.getElementById('resultContainer');
@@ -424,13 +424,11 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
     resBox.innerHTML = html;
     resBox.scrollIntoView({ behavior: 'smooth' });
   }
-
   function saveToHistory(entry){
-    const history = JSON.parse(localStorage.getItem('kofestars_history') || '[]');
+    const history = JSON.parse(localStorage.getItem('koffestars_history') || '[]');
     history.unshift(entry);
-    localStorage.setItem('kofestars_history', JSON.stringify(history.slice(0, 200)));
+    localStorage.setItem('koffestars_history', JSON.stringify(history.slice(0, 200)));
   }
-
   function renderHistoryCard(h){
     let mistakesHtml = '';
     if (h.mistakes && h.mistakes.length > 0) {
@@ -446,31 +444,53 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
       mistakesHtml +
     '</div>';
   }
-
-  function openHistory(){
+  async function openHistory(){
     hideAllScreens();
     document.getElementById('screenHistory').classList.remove('hidden');
     const list = document.getElementById('historyList');
-    const history = JSON.parse(localStorage.getItem('kofestars_history') || '[]');
-    if (history.length === 0) { list.innerHTML = '<p>История пока пуста.</p>'; return; }
+    list.innerHTML = '<p style="text-align:center;padding:16px 0;">Загрузка истории...</p>';
 
-    // Группируем по человеку: username, если есть; иначе — по ФИО
+    let history = [];
+    try {
+      const res = await fetch(WORKER_URL);
+      if (res.ok) {
+        const remote = await res.json();
+        if (Array.isArray(remote)) history = remote;
+      }
+    } catch (e) {
+      console.error('Ошибка загрузки облачной истории:', e);
+    }
+
+    if (history.length === 0) {
+      history = JSON.parse(localStorage.getItem('koffestars_history') || '[]');
+    }
+
+    if (history.length === 0) {
+      list.innerHTML = '<p>История пока пуста.</p>';
+      return;
+    }
+
+    // Группируем по стажёру (по Фамилии и Имени / Telegram ID)
     const usersMap = {};
     history.forEach(h => {
-      const key = (h.username && h.username !== 'нет username') ? h.username : h.fio;
-      if (!usersMap[key]) usersMap[key] = { name: h.fio, tag: h.username, entries: [] };
+      const cleanFio = (h.fio || 'Без имени').trim();
+      const key = h.tgId ? ('id_' + h.tgId) : cleanFio.toLowerCase();
+      if (!usersMap[key]) {
+        usersMap[key] = { name: cleanFio, tag: h.username || '', entries: [] };
+      }
       usersMap[key].entries.push(h);
     });
-    const users = Object.keys(usersMap).map(k => usersMap[k]);
 
-    let tabsHtml = '<div id="historyTabs" style="display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px;"></div>';
-    list.innerHTML = tabsHtml + '<div id="historyContent"></div>';
+    const users = Object.values(usersMap);
+    let tabsHtml = '<div id="historyTabs" style="display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:6px;"></div>';
+    list.innerHTML = tabsHtml + '<div id="historyUserMeta" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div><div id="historyContent"></div>';
     const tabsWrap = document.getElementById('historyTabs');
+
     users.forEach((u, i) => {
       const btn = document.createElement('button');
       btn.className = 'history-tab';
       btn.textContent = u.name + ' (' + u.entries.length + ')';
-      btn.style.cssText = 'padding:8px 12px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;color:var(--muted);';
+      btn.style.cssText = 'padding:8px 12px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;color:var(--muted);flex-shrink:0;';
       btn.onclick = () => showUser(i);
       tabsWrap.appendChild(btn);
     });
@@ -487,42 +507,40 @@ video{width:100%;border-radius:12px;background:#000;max-height:360px;margin-bott
           b.style.color = 'var(--muted)';
         }
       });
-      document.getElementById('historyContent').innerHTML = users[i].entries.map(renderHistoryCard).join('');
+      const u = users[i];
+      document.getElementById('historyUserMeta').innerHTML = 'Стажёр: <strong style="color:var(--text);">' + u.name + '</strong>' + (u.tag && u.tag !== 'нет username' ? ' (' + u.tag + ')' : '');
+      document.getElementById('historyContent').innerHTML = u.entries.map(renderHistoryCard).join('');
     }
     showUser(0);
   }
-
-  function clearHistory(){
-    if (confirm('Очистить историю на этом устройстве?')) {
-      localStorage.removeItem('kofestars_history');
+  async function clearHistory(){
+    if (confirm('Очистить всю историю прохождений в облаке и на устройстве?')) {
+      localStorage.removeItem('koffestars_history');
+      try {
+        await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'clear' })
+        });
+      } catch (e) {}
       openHistory();
     }
   }
-
-  async function sendReportToTelegram(mod, percent, passed, mistakes){
-    const userTag = tgUser?.username ? '@' + tgUser.username : (tgUser?.id ? 'ID: ' + tgUser.id : 'неизвестен');
-    const statusEmoji = passed ? '✅ СДАНО' : '❌ НЕ СДАНО';
-    let text = '<b>🎓 Обучение Кофестарс — курс пройден!</b>\n';
-    text += '👤 <b>Стажёр:</b> ' + state.fio + ' (' + userTag + ')\n';
-    text += '📖 <b>Тема:</b> ' + mod.title + '\n';
-    text += '📊 <b>Результат:</b> ' + percent + '% (' + statusEmoji + ')';
-    if (mistakes.length > 0) {
-      text += '\n\n<b>Ошибки (' + mistakes.length + '):</b>\n';
-      mistakes.forEach((m, idx) => {
-        text += (idx + 1) + '. ' + m.question + '\n   <i>Выбрано:</i> ' + m.userAns + '\n';
-      });
+  async function syncWithWorker(record, reportText){
+    const payload = { record };
+    if (reportText) {
+      payload.text = reportText;
     }
     try {
       await fetch(WORKER_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text })
+        body: JSON.stringify(payload)
       });
     } catch (e) {
-      console.error('Ошибка отправки отчёта:', e);
+      console.error('Ошибка синхронизации с воркером:', e);
     }
   }
-
   init();
 </script>
 </body>
